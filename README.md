@@ -1,36 +1,174 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Interactive Search Query Development Tool
+
+A research prototype for interactive Boolean query development, analysis, and refinement in systematic literature reviews.
+
+## Overview
+
+This project aims to support researchers in developing and refining search queries for systematic literature reviews by combining traditional information retrieval, semantic analysis, and interactive visualization.
+
+The current prototype uses OpenAlex as its academic data source and Elasticsearch as its local search engine.
+
+## Features
+
+- Interactive Boolean query builder
+- Manual Boolean query editor
+- Multiple keyword selection
+- Boolean query parsing and AST visualization
+- OpenAlex data ingestion and preprocessing
+- Local academic document indexing
+- Boolean document retrieval
+
+## Research Directions
+
+- Keyword and subquery contribution analysis
+- Statistical keyword analysis
+- Embedding-based keyword recommendation
+- Scientific document representation
+- Semantic and hybrid retrieval
+- Interactive document visualization
+- Model and retrieval evaluation
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | Next.js, TypeScript |
+| UI | Tailwind CSS, shadcn/ui |
+| Backend | Python, FastAPI |
+| Search Engine | Elasticsearch |
+| Data Source | OpenAlex |
+| Infrastructure | Docker Compose |
+| Dependency Management | npm, uv |
+
+## Project Structure
+
+```
+.
+├── apps/
+│   ├── web/          # Next.js frontend
+│   └── api/          # FastAPI backend
+│       ├── app/      # API endpoints
+│       ├── ingestion/# Data ingestion
+│       ├── scripts/  # Utility scripts
+│       └── tests/    # Tests
+├── data/             # Local datasets
+├── compose.yaml
+└── README.md
+```
+
+## Prerequisites
+
+- Node.js and npm
+- Python (see `apps/api/.python-version`)
+- uv
+- Docker and Docker Compose
+- OpenAlex API key
 
 ## Getting Started
 
-First, run the development server:
+### 1. Start Elasticsearch
+
+From the project root:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker compose up -d
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Configure the backend
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cd apps/api
+uv sync
+cp .env.example .env
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Configure the OpenAlex API key in `.env`.
 
-## Learn More
+```env
+OPENALEX_API_KEY=your_api_key
+ELASTICSEARCH_URL=http://localhost:9200
+ELASTICSEARCH_INDEX=openalex-works
+```
 
-To learn more about Next.js, take a look at the following resources:
+### 3. Import academic documents
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+From `apps/api`:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+uv run python -m scripts.sync_openalex
+```
 
-## Deploy on Vercel
+The ingestion pipeline retrieves academic documents from OpenAlex, reconstructs abstracts, normalizes metadata, and indexes documents in Elasticsearch.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 4. Start the backend
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+From `apps/api`:
+
+```bash
+uv run uvicorn app.main:app --reload --port 8000
+```
+
+API documentation: http://localhost:8000/docs
+
+### 5. Start the frontend
+
+From `apps/web`:
+
+```bash
+npm ci
+npm run dev
+```
+
+Application: http://localhost:3000
+
+## Architecture
+
+```
+OpenAlex API
+      |
+Data Ingestion Pipeline
+      |
+Elasticsearch
+      |
+FastAPI
+      |
+Next.js
+```
+
+Data ingestion and document retrieval are implemented as separate workflows.
+
+## Roadmap
+
+- [x] Interactive query builder and editor
+- [x] Boolean query parser
+- [x] AST visualization
+- [x] Local Elasticsearch infrastructure
+- [x] Initial OpenAlex integration
+- [ ] End-to-end retrieval validation
+- [ ] Corpus expansion and versioning
+- [ ] AST-to-Query-DSL compiler
+- [ ] Keyword contribution analysis
+- [ ] Statistical keyword analysis
+- [ ] Pre-trained embedding baselines
+- [ ] SPECTER2-based semantic retrieval
+- [ ] Domain-specific model fine-tuning
+- [ ] Retrieval and model evaluation
+- [ ] Interactive semantic visualization
+
+## Data Management
+
+Raw OpenAlex responses and processed datasets are stored locally and are not included in the Git repository.
+
+API keys, model weights, and generated experiment artifacts are excluded from version control.
+
+## References
+
+- [OpenAlex](https://openalex.org/)
+- [Elasticsearch](https://www.elastic.co/elasticsearch)
+- [Introduction to Information Retrieval](https://nlp.stanford.edu/IR-book/)
+- [SPECTER2](https://github.com/allenai/SPECTER2)
+- [Search Refiner](https://github.com/ielab/searchrefiner)
+
+## Project Status
+
+Early-stage research prototype under active development.
